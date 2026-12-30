@@ -1,0 +1,211 @@
+{
+  "name": "Daily SEC Form D Startup Funding Alerts (No Hedge Funds / REITs)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## SEC Form D Operating-Company Funding Radar\n\n### How it works\nEvery weekday at 9:00 AM, this workflow runs the pure-HTTP **SEC Form D & D/A Operating-Company Funding Radar** on Apify to pull freshly funded US private operating companies directly from official SEC EDGAR `primary_doc.xml` filings. Pooled investment funds, hedge funds, and REITs (~70–75% of raw filings) are automatically stripped out, amendments are deduplicated, and clean deal alerts are posted to Slack.\n\n### Setup\n1. Create a free Apify account ($5/mo free credit included; 25 leads cost ~$0.06) and copy your **Personal API Token**.\n2. In **Run SEC Form D Radar (Apify)**, attach an **HTTP Header Auth** credential with Name `Authorization` and Value `Bearer YOUR_APIFY_TOKEN`.\n3. In **Send Slack Funding Alert**, connect your Slack credential and pick your target channel (e.g. `#funding-leads`).\n4. Click **Test workflow** to run once and verify the output before publishing.\n\n### Customization tips\n- Edit the JSON body in **Run SEC Form D Radar (Apify)** to filter by `states` (e.g. `[\"CA\", \"NY\"]`), `industries`, or `minOfferingAmountUsd`.\n- Swap the Slack node for HubSpot, Clay, Airtable, or Google Sheets.",
+        "height": 480,
+        "width": 420,
+        "color": 3
+      },
+      "id": "sticky-overview",
+      "name": "Sticky Note — Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-260, 120]
+    },
+    {
+      "parameters": {
+        "content": "### 1 · Schedule & Fetch SEC Form D\nRuns every weekday at 9 AM and calls the pure-HTTP Apify Actor to extract deduplicated operating-company Form D / D/A filings.",
+        "height": 260,
+        "width": 520,
+        "color": 7
+      },
+      "id": "sticky-step-1",
+      "name": "Sticky Note — Step 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [220, 180]
+    },
+    {
+      "parameters": {
+        "content": "### 2 · Verify & Format Deal Card\nConfirms each record is a verified operating company and builds a clean Slack-ready deal summary with SAFE round and amount flags.",
+        "height": 260,
+        "width": 500,
+        "color": 7
+      },
+      "id": "sticky-step-2",
+      "name": "Sticky Note — Step 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [780, 180]
+    },
+    {
+      "parameters": {
+        "content": "### 3 · Deliver Funding Alert\nPosts each newly funded startup with direct SEC EDGAR filing link to your team's Slack channel.",
+        "height": 260,
+        "width": 280,
+        "color": 7
+      },
+      "id": "sticky-step-3",
+      "name": "Sticky Note — Step 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1320, 180]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [1, 2, 3, 4, 5],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Weekday 9 AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/b2bradar~sec-form-d-radar/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"lookbackDays\": 2,\n  \"excludePooledFunds\": true,\n  \"deduplicateAmendments\": true,\n  \"minAmountSoldUsd\": 200000,\n  \"maxLeads\": 25\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "apify-run",
+      "name": "Run SEC Form D Radar (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-opco",
+              "leftValue": "={{ $json.isOperatingCompany }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "filter-opco",
+      "name": "Keep Operating Companies",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [820, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-msg",
+              "name": "slackMessage",
+              "value": "={{ `*New SEC Form D Funding Lead* (${$json.formType})\\n• *Company*: ${$json.entityName} (${$json.issuerState || 'US'}, Inc. ${$json.yearOfInc || 'N/A'})\\n• *Industry*: ${$json.industryGroupType || 'N/A'}${$json.isSafeNote ? ' • *SAFE Round*' : ''}\\n• *Sold / Offering*: $${$json.totalAmountSoldUsd ? $json.totalAmountSoldUsd.toLocaleString() : 'N/A'} / $${$json.totalOfferingAmountUsd ? $json.totalOfferingAmountUsd.toLocaleString() : 'Indefinite'} (${$json.totalAlreadyInvested ?? 0} investors)\\n• *SEC Filing*: ${$json.filingUrl}` }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "format-lead",
+      "name": "Format Deal Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1080, 300]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "",
+          "mode": "name"
+        },
+        "text": "={{ $json.slackMessage }}",
+        "otherOptions": {}
+      },
+      "id": "slack-notify",
+      "name": "Send Slack Funding Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1380, 300]
+    }
+  ],
+  "connections": {
+    "Weekday 9 AM Trigger": {
+      "main": [
+        [
+          {
+            "node": "Run SEC Form D Radar (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run SEC Form D Radar (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Keep Operating Companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Operating Companies": {
+      "main": [
+        [
+          {
+            "node": "Format Deal Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Deal Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Funding Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
