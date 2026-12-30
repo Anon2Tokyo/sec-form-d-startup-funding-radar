@@ -23,7 +23,7 @@ This public companion repository provides:
 | **SAFE Round Detection** | Buried in unstructured text | Explicit `isSafeNote: true` + exact USD sold/remaining |
 | **Amendment Duplicates** | Duplicate `D` and `D/A` rows | Deduplicated into latest offering record |
 | **PII / GDPR Compliance** | Scrapes personal home addresses | Zero personal PII by default (`includeRelatedPersons: false`) |
-| **Cost** | $15,000+/yr enterprise databases | **$0.0025 / lead** (~$0.06 per 25-lead run) |
+| **Cost** | $15,000+/yr enterprise databases | **$0.003–$0.005 / lead** (~$0.06 per 25-lead run) |
 
 ---
 
