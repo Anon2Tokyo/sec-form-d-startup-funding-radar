@@ -1,0 +1,69 @@
+[
+  {
+    "accessionNumber": "0002170868-26-000002",
+    "cik": "0002170868",
+    "formType": "D/A",
+    "filingDate": "2026-12-29",
+    "entityName": "Pod Connect Inc",
+    "entityType": "Corporation",
+    "jurisdictionOfInc": "DELAWARE",
+    "yearOfInc": "2026",
+    "issuerCity": "FORT LAUDERDALE",
+    "issuerState": "FL",
+    "industryGroupType": "Other Technology",
+    "isPooledInvestmentFund": false,
+    "isOperatingCompany": true,
+    "revenueRange": "No Revenues",
+    "federalExemptions": [
+      "06b"
+    ],
+    "isAmendment": true,
+    "securityTypes": [
+      "Other"
+    ],
+    "otherSecurityDescription": "Simple Agreement for Future Equity (SAFE)",
+    "isSafeNote": true,
+    "totalOfferingAmountUsd": 750000,
+    "totalAmountSoldUsd": 200000,
+    "totalRemainingUsd": 550000,
+    "minimumInvestmentUsd": 25000,
+    "totalAlreadyInvested": 1,
+    "relatedPersons": null,
+    "filingUrl": "https://www.sec.gov/Archives/edgar/data/2170868/000217086826000002/xslFormDX01/primary_doc.xml",
+    "xmlUrl": "https://www.sec.gov/Archives/edgar/data/2170868/000217086826000002/primary_doc.xml",
+    "schemaVersion": "X0708"
+  },
+  {
+    "accessionNumber": "0002168593-26-000002",
+    "cik": "0002168593",
+    "formType": "D/A",
+    "filingDate": "2026-12-29",
+    "entityName": "GL-Carroll's Creek LLC",
+    "entityType": "Limited Liability Company",
+    "jurisdictionOfInc": "OREGON",
+    "yearOfInc": "2026",
+    "issuerCity": "PORTLAND",
+    "issuerState": "OR",
+    "industryGroupType": "Commercial",
+    "isPooledInvestmentFund": false,
+    "isOperatingCompany": true,
+    "revenueRange": "Decline to Disclose",
+    "federalExemptions": [
+      "06b"
+    ],
+    "isAmendment": true,
+    "securityTypes": [
+      "Equity"
+    ],
+    "isSafeNote": false,
+    "totalOfferingAmountUsd": 5002951,
+    "totalAmountSoldUsd": 5002951,
+    "totalRemainingUsd": 0,
+    "minimumInvestmentUsd": 50000,
+    "totalAlreadyInvested": 5,
+    "relatedPersons": null,
+    "filingUrl": "https://www.sec.gov/Archives/edgar/data/2168593/000216859326000002/xslFormDX01/primary_doc.xml",
+    "xmlUrl": "https://www.sec.gov/Archives/edgar/data/2168593/000216859326000002/primary_doc.xml",
+    "schemaVersion": "X0708"
+  }
+]
